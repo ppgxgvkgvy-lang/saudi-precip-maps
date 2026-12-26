@@ -432,7 +432,8 @@ async function pointSeries(m) {
   const c = pointCache.get(m.api);
   if (c && Date.now() - c.at < 30 * 60e3) return c.data;
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${FOCUS.map(f => f[1]).join(',')}&longitude=${FOCUS.map(f => f[2]).join(',')}&hourly=precipitation&models=${m.api}&timezone=GMT&past_days=2&forecast_days=16`;
-  const r = await fetch(url);
+  let r = await fetch(url).catch(() => null);
+  if (!r || !r.ok) { await new Promise(ok => setTimeout(ok, 2000)); r = await fetch(url); }
   if (!r.ok) throw new Error(String(r.status));
   let j = await r.json(); if (!Array.isArray(j)) j = [j];
   const data = j.map(loc => ({ t: loc.hourly.time.map(x => Date.parse(x + 'Z')), p: loc.hourly.precipitation }));
