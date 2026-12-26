@@ -44,6 +44,19 @@ canvas{display:block;width:100%;height:auto;touch-action:manipulation}
 .notes{margin-top:18px;color:var(--mute);font-size:14px;max-width:70ch}
 .notes h2{color:var(--ink);font-size:17px;margin:0 0 6px}
 .notes a{color:var(--acc)}
+.focus{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.focus h2{margin:0;font-size:20px}.ft{margin:2px 0 8px;color:var(--mute);font-size:14px}
+.focus table{width:100%;border-collapse:collapse;font-size:15px}
+.focus th,.focus td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}
+.focus thead th{font-size:13px;color:var(--mute);font-weight:600}
+.focus tbody th{text-align:start;font-weight:600;font-size:14px;white-space:nowrap}
+.focus td{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);border-radius:4px}
+.focus td.na{font-weight:400;font-size:12px;color:var(--mute)}
+.focus tr.cur th{color:var(--acc)}.focus tr.cur th::before{content:"◀ "}
+#fsum{margin:10px 0 0;padding-inline-start:1.2em;font-size:15px}#fsum li{margin-bottom:4px}
+.fnote{font-size:13px;color:var(--mute);margin:8px 0 0}
+.views{display:flex;gap:8px;margin-top:12px}.views button{flex:1}
+.views button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .guide{color:var(--ink);font-size:15px}.guide ol{padding-inline-start:1.3em;margin:8px 0}.guide li{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){#bar i{transition:none}}
 </style>
@@ -67,6 +80,14 @@ canvas{display:block;width:100%;height:auto;touch-action:manipulation}
 <div class="row"><button type="button" class="sec" id="prev" aria-label="الخطوة السابقة">›</button><input type="range" id="step" min="0" max="0" value="0"><button type="button" class="sec" id="next" aria-label="الخطوة التالية">‹</button></div>
 <div id="when">جارٍ التحميل…</div></div>
 </section>
+<section class="focus" id="focus" aria-labelledby="fh">
+<h2 id="fh">جدة ومكة والطائف</h2>
+<p id="ftitle" class="ft">جارٍ التحميل…</p>
+<div class="scroll"><table><thead><tr><th scope="col">النموذج</th><th scope="col">جدة</th><th scope="col">مكة</th><th scope="col">الطائف</th></tr></thead><tbody id="fbody"></tbody></table></div>
+<ul id="fsum"></ul>
+<p class="fnote">القيم بالمليمتر لنفس الفترة المختارة في الأعلى، والصف المظلَّل هو النموذج المعروض على الخريطة. هذه توقعات نماذج وليست تحذيرات رسمية، وللتحذيرات تابع المركز الوطني للأرصاد.</p>
+</section>
+<div class="views" role="group" aria-label="نطاق الخريطة"><button type="button" class="sec" data-view="west">المنطقة الغربية</button><button type="button" class="sec" data-view="ksa">المملكة كاملة</button></div>
 <div class="mapwrap">
 <canvas id="map" aria-label="خريطة الهطول التراكمي"></canvas>
 <div id="status" role="status"><span id="stxt"></span><div id="bar"><i></i></div></div>
@@ -83,6 +104,8 @@ canvas{display:block;width:100%;height:auto;touch-action:manipulation}
 <li><b>الوقت المختار:</b> المؤشر يحدد إلى أي وقت تريد أن ترى. "بعد 72 ساعة من بداية التوقع" يعني بعد 3 أيام من تشغيل النموذج، وتحت المؤشر التاريخ والوقت بتوقيت مكة. الزران على الجانبين ينقلانك خطوة للأمام أو للخلف.</li>
 <li><b>الألوان:</b> كمية المطر بالمليمتر، والشريط تحت الخريطة يوضحها: الأزرق الفاتح مطر خفيف، والأخضر متوسط، والأصفر والبرتقالي غزير، والأحمر والبنفسجي غزير جداً. المكان بدون لون لا مطر متوقع فيه، أو أقل من 0.1 مم.</li>
 <li><b>رأس الخريطة:</b> اسم النموذج، ثم "بداية التوقع"، ثم "مجموع المطر" من متى إلى متى، وكلها بتوقيت مكة. و"أعلى قيمة" أكبر كمية في الخريطة ومكانها عليه علامة ×، وقد يكون خارج المملكة.</li>
+<li><b>جدة ومكة والطائف:</b> جدول في أعلى الصفحة يقارن مجموع المطر المتوقع على المدن الثلاث من كل النماذج لنفس الفترة، مع جملة تلخص ما تتوقعه أغلب النماذج. الألوان في الجدول بنفس مقياس الخريطة.</li>
+<li><b>نطاق الخريطة:</b> زر "المنطقة الغربية" يكبّر الخريطة على جدة ومكة والطائف وما حولها، وزر "المملكة كاملة" يعرض المملكة كلها.</li>
 <li><b>المس أي نقطة على الخريطة:</b> تظهر تحتها كمية المطر عندها وأقرب مدينة.</li>
 <li><b>الأزرار:</b> "حفظ الخريطة كصورة" لمشاركتها، و"تحديث لأحدث تشغيل" لجلب آخر توقع.</li>
 </ol>

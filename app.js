@@ -4,22 +4,27 @@ const BASE = 'https://openmeteo.s3.amazonaws.com/data_spatial';
 const G025 = { nx: 1440, ny: 721, latMin: -90, lonMin: -180, dx: 0.25, dy: 0.25 };
 const NATIVE = 'https://static-assets.open-meteo.com/map-assets/native-grids/v1';
 const MODELS = [
-  { id: 'ecmwf_ifs025', name: 'ECMWF IFS 0.25° (الأوروبي)', short: 'ECMWF IFS 0.25°', grid: G025 },
-  { id: 'ecmwf_aifs025_single', name: 'ECMWF AIFS 0.25° (الأوروبي بالذكاء الاصطناعي)', short: 'ECMWF AIFS 0.25°', grid: G025 },
-  { id: 'ncep_gfs013', name: 'GFS 0.13° (الأمريكي)', short: 'NCEP GFS 0.13°', grid: { nx: 3072, ny: 1536, latMin: -89.912126125, lonMin: -180, dx: 0.1171875, dy: 0.11714935 } },
-  { id: 'ncep_aigfs025', name: 'AIGFS 0.25° (الأمريكي بالذكاء الاصطناعي)', short: 'NCEP AIGFS 0.25°', grid: G025 },
-  { id: 'dwd_icon_global_native', name: 'ICON 13 كم (الألماني)', short: 'DWD ICON 13 km', native: { nx: 2949120, geometry: `${NATIVE}/icon-grid-0026.bin`, res: 0.125 } },
-  { id: 'ukmo_global_deterministic_10km', name: 'UKMO 10 كم (البريطاني)', short: 'UKMO Global 10 km', grid: { nx: 2560, ny: 1920, latMin: -90, lonMin: -180, dx: 0.140625, dy: 0.09375 } },
-  { id: 'meteofrance_arpege_world025', name: 'ARPEGE 0.25° (الفرنسي)', short: 'Météo-France ARPEGE 0.25°', grid: G025 },
-  { id: 'cmc_gem_gdps_15km', name: 'GEM 15 كم (الكندي)', short: 'CMC GEM Global 15 km', grid: { nx: 2400, ny: 1201, latMin: -90, lonMin: -180, dx: 0.15, dy: 0.15 } },
-  { id: 'jma_gsm', name: 'GSM 0.5° (الياباني)', short: 'JMA GSM 0.5°', grid: { nx: 720, ny: 361, latMin: -90, lonMin: -180, dx: 0.5, dy: 0.5 } },
-  { id: 'cma_grapes_global', name: 'GRAPES 0.125° (الصيني)', short: 'CMA GRAPES 0.125°', grid: { nx: 2880, ny: 1440, latMin: -89.9375, lonMin: -180, dx: 0.125, dy: 0.125 } },
+  { id: 'ecmwf_ifs025', api: 'ecmwf_ifs025', ar: 'الأوروبي', name: 'ECMWF IFS 0.25° (الأوروبي)', short: 'ECMWF IFS 0.25°', grid: G025 },
+  { id: 'ecmwf_aifs025_single', api: 'ecmwf_aifs025_single', ar: 'الأوروبي (ذكاء اصطناعي)', name: 'ECMWF AIFS 0.25° (الأوروبي بالذكاء الاصطناعي)', short: 'ECMWF AIFS 0.25°', grid: G025 },
+  { id: 'ncep_gfs013', api: 'gfs_global', ar: 'الأمريكي GFS', name: 'GFS 0.13° (الأمريكي)', short: 'NCEP GFS 0.13°', grid: { nx: 3072, ny: 1536, latMin: -89.912126125, lonMin: -180, dx: 0.1171875, dy: 0.11714935 } },
+  { id: 'ncep_aigfs025', api: 'ncep_aigfs025', ar: 'الأمريكي (ذكاء اصطناعي)', name: 'AIGFS 0.25° (الأمريكي بالذكاء الاصطناعي)', short: 'NCEP AIGFS 0.25°', grid: G025 },
+  { id: 'dwd_icon_global_native', api: 'icon_global', ar: 'الألماني ICON', name: 'ICON 13 كم (الألماني)', short: 'DWD ICON 13 km', native: { nx: 2949120, geometry: `${NATIVE}/icon-grid-0026.bin`, res: 0.125 } },
+  { id: 'ukmo_global_deterministic_10km', api: 'ukmo_global_deterministic_10km', ar: 'البريطاني', name: 'UKMO 10 كم (البريطاني)', short: 'UKMO Global 10 km', grid: { nx: 2560, ny: 1920, latMin: -90, lonMin: -180, dx: 0.140625, dy: 0.09375 } },
+  { id: 'meteofrance_arpege_world025', api: 'meteofrance_arpege_world', ar: 'الفرنسي', name: 'ARPEGE 0.25° (الفرنسي)', short: 'Météo-France ARPEGE 0.25°', grid: G025 },
+  { id: 'cmc_gem_gdps_15km', api: 'gem_global', ar: 'الكندي GEM', name: 'GEM 15 كم (الكندي)', short: 'CMC GEM Global 15 km', grid: { nx: 2400, ny: 1201, latMin: -90, lonMin: -180, dx: 0.15, dy: 0.15 } },
+  { id: 'jma_gsm', api: 'jma_gsm', ar: 'الياباني', name: 'GSM 0.5° (الياباني)', short: 'JMA GSM 0.5°', grid: { nx: 720, ny: 361, latMin: -90, lonMin: -180, dx: 0.5, dy: 0.5 } },
+  { id: 'cma_grapes_global', api: 'cma_grapes_global', ar: 'الصيني', name: 'GRAPES 0.125° (الصيني)', short: 'CMA GRAPES 0.125°', grid: { nx: 2880, ny: 1440, latMin: -89.9375, lonMin: -180, dx: 0.125, dy: 0.125 } },
 ];
 
 // Map view (degrees) and the data box read around it
-const VIEW = { w: 34.0, e: 56.6, s: 15.4, n: 33.0 };
+const VIEWS = {
+  west: { w: 37.4, e: 42.8, s: 18.6, n: 25.4, step: 1, label: 1 },
+  ksa: { w: 34.0, e: 56.6, s: 15.4, n: 33.0, step: 2, label: 4 },
+};
+let viewKey = 'west'; try { const v = localStorage.getItem('view'); if (VIEWS[v]) viewKey = v; } catch {}
+let VIEW = VIEWS[viewKey];
 const READ = { w: 32.5, e: 58.0, s: 14.0, n: 34.5 };
-const KX = Math.cos(24 * Math.PI / 180);
+let KX = Math.cos((VIEW.s + VIEW.n) / 2 * Math.PI / 180);
 
 // Discrete scale 0.1 → 500 mm
 const LEVELS = [0.1, 0.5, 1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500];
@@ -30,8 +35,8 @@ const RGB = COLORS.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)))
 const binOf = v => { if (!(v >= LEVELS[0])) return -1; let i = 0; while (i < LEVELS.length - 1 && v >= LEVELS[i + 1]) i++; return i; };
 
 const CITIES = [
-  ['الرياض', 24.71, 46.68, 1], ['جدة', 21.49, 39.19, 1], ['مكة المكرمة', 21.42, 39.83, 1], ['المدينة المنورة', 24.47, 39.61, 1],
-  ['الدمام', 26.43, 50.10, 1], ['الطائف', 21.27, 40.42, 1], ['تبوك', 28.38, 36.57, 1], ['بريدة', 26.33, 43.97, 1],
+  ['جدة', 21.49, 39.19, 0], ['مكة المكرمة', 21.42, 39.83, 0], ['الطائف', 21.27, 40.42, 0], ['الرياض', 24.71, 46.68, 1], ['المدينة المنورة', 24.47, 39.61, 1],
+  ['الدمام', 26.43, 50.10, 1], ['تبوك', 28.38, 36.57, 1], ['بريدة', 26.33, 43.97, 1],
   ['حائل', 27.52, 41.69, 1], ['أبها', 18.22, 42.51, 1], ['جازان', 16.89, 42.55, 1], ['نجران', 17.49, 44.13, 1],
   ['الباحة', 20.01, 41.47, 1], ['عرعر', 30.98, 41.04, 1], ['سكاكا', 29.97, 40.21, 1], ['الهفوف', 25.38, 49.59, 1],
   ['حفر الباطن', 28.43, 45.96, 2], ['الجبيل', 27.01, 49.66, 2], ['ينبع', 24.09, 38.06, 2], ['العلا', 26.61, 37.92, 2],
@@ -40,10 +45,10 @@ const CITIES = [
   ['طريف', 31.67, 38.66, 3], ['ضباء', 27.35, 35.70, 3], ['أملج', 25.02, 37.27, 3], ['رابغ', 22.80, 39.03, 3],
   ['الدوادمي', 24.51, 44.39, 3], ['عفيف', 23.91, 42.92, 3], ['المجمعة', 25.90, 45.35, 3], ['الرس', 25.87, 43.50, 3],
   ['تيماء', 27.63, 38.54, 3], ['خيبر', 25.70, 39.29, 3], ['الأفلاج', 22.28, 46.73, 3], ['السليل', 20.46, 45.58, 3],
-  ['محايل عسير', 18.55, 42.05, 3], ['رنية', 21.26, 42.85, 3], ['الخفجي', 28.42, 48.49, 3], ['حقل', 29.29, 34.94, 3],
+  ['محايل عسير', 18.55, 42.05, 3], ['رنية', 21.26, 42.85, 3], ['خليص', 22.15, 39.32, 5], ['الجموم', 21.62, 39.70, 5], ['بحرة', 21.40, 39.45, 5], ['عسفان', 21.89, 39.37, 5], ['ثول', 22.28, 39.11, 5], ['الكامل', 22.21, 39.64, 5], ['ميسان', 20.75, 40.85, 5], ['الشفا', 21.07, 40.35, 5], ['الخرمة', 21.92, 42.04, 5], ['تربة', 21.21, 41.63, 5], ['المويه', 22.43, 41.76, 5], ['بدر', 23.78, 38.79, 5], ['مستورة', 23.11, 38.84, 5], ['المندق', 20.16, 41.28, 5], ['الخفجي', 28.42, 48.49, 3], ['حقل', 29.29, 34.94, 3],
   ['خميس مشيط', 18.30, 42.73, 4], ['الليث', 20.15, 40.27, 3], ['النعيرية', 27.47, 48.49, 4], ['الزلفي', 26.30, 44.80, 4],
 ];
-const REGIONS = [['البحر الأحمر', 21.0, 38.3, -52], ['الخليج العربي', 27.4, 51.0, -38], ['الربع الخالي', 19.8, 50.0, 0]];
+const REGIONS = [['البحر الأحمر', 21.0, 38.3, -52], ['البحر الأحمر', 20.4, 38.6, -60], ['الخليج العربي', 27.4, 51.0, -38], ['الربع الخالي', 19.8, 50.0, 0]];
 
 const $ = id => document.getElementById(id);
 const canvas = $('map'), ctx = canvas.getContext('2d');
@@ -223,6 +228,7 @@ async function compute() {
   const n = grid.nx * grid.ny, sum = new Float32Array(n);
   for (const s of got) { const a = store.get(s.url); for (let i = 0; i < n; i++) { const v = a[i]; if (v > 0) sum[i] += v; } }
   accum = { sum, missing: list.length - got.length, end: steps[sel.end], startH: sel.hours ? Math.max(0, steps[sel.end].h - sel.hours) : 0 };
+  updateFocus();
   if (accum.missing) status(`تعذر تحميل ${accum.missing} من ${list.length} خطوة، والمجموع المعروض ناقص`, 1);
   else status(null);
   draw();
@@ -331,8 +337,8 @@ function draw() {
   // graticule
   ctx.strokeStyle = 'rgba(60,80,100,.28)'; ctx.lineWidth = 0.7; ctx.setLineDash([3, 3]);
   ctx.beginPath();
-  for (let lon = 36; lon <= 56; lon += 2) { ctx.moveTo(X(lon), headH); ctx.lineTo(X(lon), headH + mapH); }
-  for (let lat = 16; lat <= 32; lat += 2) { ctx.moveTo(0, Y(lat)); ctx.lineTo(cssW, Y(lat)); }
+  for (let lon = Math.ceil(VIEW.w / VIEW.step) * VIEW.step; lon < VIEW.e; lon += VIEW.step) { ctx.moveTo(X(lon), headH); ctx.lineTo(X(lon), headH + mapH); }
+  for (let lat = Math.ceil(VIEW.s / VIEW.step) * VIEW.step; lat < VIEW.n; lat += VIEW.step) { ctx.moveTo(0, Y(lat)); ctx.lineTo(cssW, Y(lat)); }
   ctx.stroke(); ctx.setLineDash([]);
   // borders
   path(geo.coast); ctx.strokeStyle = '#3b4a57'; ctx.lineWidth = 0.8; ctx.stroke();
@@ -340,21 +346,21 @@ function draw() {
   path(geo.sau); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.6; ctx.stroke();
   // regions
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
-  for (const [n, lat, lon, rot] of REGIONS) {
+  for (const [n, lat, lon, rot] of REGIONS.filter(r => (viewKey === 'west') === (r[1] === 20.4) && r[2] > VIEW.w && r[2] < VIEW.e && r[1] > VIEW.s && r[1] < VIEW.n)) {
     ctx.save(); ctx.translate(X(lon), Y(lat)); ctx.rotate(rot * Math.PI / 180);
     ctx.font = font(600, fs * 0.95); ctx.fillStyle = 'rgba(40,70,100,.55)'; ctx.fillText(n, 0, 0); ctx.restore();
   }
   // graticule labels
   ctx.font = font(400, fs * 0.72); ctx.fillStyle = '#4a5a68'; ctx.direction = 'ltr';
-  for (let lon = 36; lon <= 56; lon += 4) { ctx.textAlign = 'center'; ctx.fillText(`${lon}°E`, X(lon), headH + mapH - fs * 0.6); }
+  for (let lon = Math.ceil((VIEW.w + 0.3) / VIEW.label) * VIEW.label; lon < VIEW.e - 0.3; lon += VIEW.label) { ctx.textAlign = 'center'; ctx.fillText(`${lon}°E`, X(lon), headH + mapH - fs * 0.6); }
   ctx.textAlign = 'left';
-  for (let lat = 16; lat <= 32; lat += 4) ctx.fillText(`${lat}°N`, 4, Y(lat) - fs * 0.5);
+  for (let lat = Math.ceil((VIEW.s + 0.3) / VIEW.label) * VIEW.label; lat < VIEW.n - 0.3; lat += VIEW.label) ctx.fillText(`${lat}°N`, 4, Y(lat) - fs * 0.5);
   // cities with collision
   ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
-  const boxes = [], maxP = cssW < 500 ? 2 : cssW < 800 ? 3 : 4;
-  for (const [name, lat, lon, p] of CITIES.filter(c => c[3] <= maxP).sort((a, b) => a[3] - b[3])) {
-    const x = X(lon), y = Y(lat), size = p === 1 ? fs : fs * 0.86;
-    ctx.font = font(p === 1 ? 700 : 600, size);
+  const boxes = [], maxP = viewKey === 'west' ? 5 : cssW < 500 ? 2 : cssW < 800 ? 3 : 4;
+  for (const [name, lat, lon, p] of CITIES.filter(c => c[3] <= maxP && lon > VIEW.w && lon < VIEW.e && lat > VIEW.s && lat < VIEW.n).sort((a, b) => a[3] - b[3])) {
+    const x = X(lon), y = Y(lat), size = p === 0 ? fs * 1.15 : p === 1 ? fs : fs * 0.86;
+    ctx.font = font(p <= 1 ? 700 : 600, size);
     const w = ctx.measureText(name).width, h = size * 1.15;
     // label to the left of the dot (RTL reading), fall back to right
     let bx = null;
@@ -364,8 +370,8 @@ function draw() {
     }
     if (!bx) continue;
     boxes.push(bx, [x - 3, y - 3, 6, 6]);
-    ctx.beginPath(); ctx.arc(x, y, p === 1 ? 2.8 : 2.2, 0, 7); ctx.fillStyle = '#111'; ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, p === 0 ? 4.5 : p === 1 ? 2.8 : 2.2, 0, 7); ctx.fillStyle = p === 0 ? '#d1121b' : '#111'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = p === 0 ? 1.6 : 1; ctx.stroke();
     ctx.textAlign = 'left'; ctx.lineJoin = 'round';
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.strokeText(name, bx[0] + 1, bx[1] + 1 + h / 2);
     ctx.fillStyle = '#0b1218'; ctx.fillText(name, bx[0] + 1, bx[1] + 1 + h / 2);
@@ -419,6 +425,60 @@ function draw() {
   if (!accum && meta == null) { ctx.textAlign = 'center'; ctx.font = font(600, fs); ctx.fillStyle = '#333'; ctx.fillText('جارٍ تحميل بيانات النموذج…', cssW / 2, headH + mapH / 2); }
 }
 
+// ---------- focus panel: Jeddah, Makkah, Taif from every model ----------
+const FOCUS = [['جدة', 21.49, 39.19], ['مكة المكرمة', 21.42, 39.83], ['الطائف', 21.27, 40.42]];
+const pointCache = new Map();
+async function pointSeries(m) {
+  const c = pointCache.get(m.api);
+  if (c && Date.now() - c.at < 30 * 60e3) return c.data;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${FOCUS.map(f => f[1]).join(',')}&longitude=${FOCUS.map(f => f[2]).join(',')}&hourly=precipitation&models=${m.api}&timezone=GMT&past_days=2&forecast_days=16`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(String(r.status));
+  let j = await r.json(); if (!Array.isArray(j)) j = [j];
+  const data = j.map(loc => ({ t: loc.hourly.time.map(x => Date.parse(x + 'Z')), p: loc.hourly.precipitation }));
+  pointCache.set(m.api, { at: Date.now(), data });
+  return data;
+}
+const meaning = v => v < 0.1 ? 'لا مطر متوقع' : v < 1 ? 'رذاذ أو مطر خفيف جداً' : v < 5 ? 'مطر خفيف' : v < 15 ? 'مطر متوسط، وقد تتجمع المياه في بعض الشوارع' : v < 30 ? 'مطر غزير، وتجمعات مياه محتملة' : v < 50 ? 'مطر غزير جداً، وقد تجري السيول' : 'مطر شديد الغزارة، واحتمال سيول';
+let focusToken = 0;
+async function updateFocus() {
+  const my = ++focusToken, box = $('focus');
+  if (!meta || !steps[sel.end]) return;
+  const startH = sel.hours ? Math.max(0, steps[sel.end].h - sel.hours) : 0;
+  const t0 = meta.ref.getTime() + startH * 3.6e6, t1 = steps[sel.end].t.getTime();
+  $('ftitle').textContent = `مجموع المطر المتوقع من ${fmtShort.format(new Date(t0))} إلى ${fmtShort.format(new Date(t1))} بتوقيت مكة`;
+  const body = $('fbody');
+  body.innerHTML = MODELS.map(m => `<tr data-m="${m.id}"${m.id === model.id ? ' class="cur"' : ''}><th scope="row">${m.ar}</th>${FOCUS.map(() => '<td>…</td>').join('')}</tr>`).join('');
+  const results = await Promise.all(MODELS.map(async m => {
+    try {
+      const d = await pointSeries(m);
+      return d.map(loc => {
+        let sum = 0, any = false, gap = false;
+        for (let i = 0; i < loc.t.length; i++) if (loc.t[i] > t0 && loc.t[i] <= t1) { const v = loc.p[i]; if (v == null) gap = true; else { sum += v; any = true; } }
+        return any && !gap ? sum : null;
+      });
+    } catch { return null; }
+  }));
+  if (my !== focusToken) return;
+  MODELS.forEach((m, i) => {
+    const tr = body.querySelector(`[data-m="${m.id}"]`), r = results[i];
+    tr.querySelectorAll('td').forEach((td, k) => {
+      const v = r ? r[k] : null;
+      if (v == null) { td.textContent = r ? 'خارج المدى' : 'غير متاح'; td.className = 'na'; td.style.background = ''; td.style.color = ''; return; }
+      td.textContent = v < 0.1 ? '0' : fmtMM(v);
+      const b = binOf(v); td.className = '';
+      td.style.background = b < 0 ? '' : COLORS[b]; td.style.color = b < 0 ? '' : (b >= 5 && (b < 9 || b > 13)) ? '#fff' : '#10202c';
+    });
+  });
+  const lines = FOCUS.map((f, k) => {
+    const vals = results.map(r => r && r[k]).filter(v => v != null).sort((a, b) => a - b);
+    if (!vals.length) return '';
+    const med = vals[Math.floor(vals.length / 2)], wet = vals.filter(v => v >= 5).length;
+    return `<li><b>${f[0]}:</b> أغلب النماذج تتوقع ${meaning(med)} (نحو ${fmtMM(med)} مم)، و${wet} من ${vals.length} نماذج تتوقع 5 مم أو أكثر.</li>`;
+  }).join('');
+  $('fsum').innerHTML = lines;
+}
+
 // ---------- events ----------
 function fillSlider() {
   const r = $('step');
@@ -444,6 +504,14 @@ $('next').addEventListener('click', () => { const r = $('step'); r.value = Strin
 $('mode').addEventListener('change', () => { sel.hours = +$('mode').value; compute(); });
 $('model').addEventListener('change', () => { model = MODELS.find(m => m.id === $('model').value); try { localStorage.setItem('model', model.id); } catch {} start(); });
 $('reload').addEventListener('click', start);
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+function setView(k) {
+  viewKey = k; VIEW = VIEWS[k]; KX = Math.cos((VIEW.s + VIEW.n) / 2 * Math.PI / 180);
+  try { localStorage.setItem('view', k); } catch {}
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === k)));
+  layout(); draw();
+}
+setView(viewKey);
 canvas.addEventListener('click', ev => {
   const r = canvas.getBoundingClientRect(), x = (ev.clientX - r.left) * L.cssW / r.width, y = (ev.clientY - r.top) * L.cssH / r.height;
   if (y < L.headH || y > L.headH + L.mapH) return;
