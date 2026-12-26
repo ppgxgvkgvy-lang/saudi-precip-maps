@@ -141,7 +141,7 @@ async function readStep(url) {
   const backend = new OmHttpBackend({ url, retries: 2, timeoutMs: 30000 });
   const run = async reader => {
     const v = await reader.getChildByName('precipitation');
-    if (!v) throw new Error('لا يحتوي الملف على متغير الهطول');
+    if (!v) throw Object.assign(new Error('لا يحتوي الملف على متغير الهطول'), { noVar: true });
     try {
       const d = v.getDimensions();
       if (model.native) {
@@ -212,7 +212,11 @@ async function compute() {
   const worker = async () => {
     while (queue.length && my === token) {
       const s = queue.shift();
-      try { await readStep(s.url); } catch (e) { failed++; console.warn(s.url, e); s.err = e; }
+      try { await readStep(s.url); }
+      catch (e) {
+        if (e.noVar) store.set(s.url, new Float32Array(grid.nx * grid.ny));
+        else { try { await new Promise(ok => setTimeout(ok, 1500)); await readStep(s.url); } catch (e2) { failed++; console.warn(s.url, e2); s.err = e2; } }
+      }
       done++;
       if (my === token) status(`جارٍ تحميل خطوات النموذج ${done}/${list.length}`, done / list.length);
     }
