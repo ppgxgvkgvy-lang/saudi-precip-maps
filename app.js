@@ -358,7 +358,7 @@ function draw() {
   // cities with collision
   ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
   const boxes = [], maxP = viewKey === 'west' ? 5 : cssW < 500 ? 2 : cssW < 800 ? 3 : 4;
-  for (const [name, lat, lon, p] of CITIES.filter(c => c[3] <= maxP && lon > VIEW.w && lon < VIEW.e && lat > VIEW.s && lat < VIEW.n).sort((a, b) => a[3] - b[3])) {
+  for (const [name, lat, lon, p] of CITIES.filter(c => c[3] <= maxP && c[2] > VIEW.w && c[2] < VIEW.e && c[1] > VIEW.s && c[1] < VIEW.n).sort((a, b) => a[3] - b[3])) {
     const x = X(lon), y = Y(lat), size = p === 0 ? fs * 1.15 : p === 1 ? fs : fs * 0.86;
     ctx.font = font(p <= 1 ? 700 : 600, size);
     const w = ctx.measureText(name).width, h = size * 1.15;
