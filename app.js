@@ -2,12 +2,18 @@ import { OmHttpBackend, BrowserBlockCache, OmDataType } from './lib/file-reader.
 
 const BASE = 'https://openmeteo.s3.amazonaws.com/data_spatial';
 const G025 = { nx: 1440, ny: 721, latMin: -90, lonMin: -180, dx: 0.25, dy: 0.25 };
+const NATIVE = 'https://static-assets.open-meteo.com/map-assets/native-grids/v1';
 const MODELS = [
   { id: 'ecmwf_ifs025', name: 'ECMWF IFS 0.25° (الأوروبي)', short: 'ECMWF IFS 0.25°', grid: G025 },
-  { id: 'ncep_gfs013', name: 'GFS 0.13° (الأمريكي)', short: 'NCEP GFS 0.13°', grid: { nx: 3072, ny: 1536, latMin: -89.912126125, lonMin: -180, dx: 0.1171875, dy: 0.11714935 } },
   { id: 'ecmwf_aifs025_single', name: 'ECMWF AIFS 0.25° (الأوروبي بالذكاء الاصطناعي)', short: 'ECMWF AIFS 0.25°', grid: G025 },
+  { id: 'ncep_gfs013', name: 'GFS 0.13° (الأمريكي)', short: 'NCEP GFS 0.13°', grid: { nx: 3072, ny: 1536, latMin: -89.912126125, lonMin: -180, dx: 0.1171875, dy: 0.11714935 } },
+  { id: 'ncep_aigfs025', name: 'AIGFS 0.25° (الأمريكي بالذكاء الاصطناعي)', short: 'NCEP AIGFS 0.25°', grid: G025 },
+  { id: 'dwd_icon_global_native', name: 'ICON 13 كم (الألماني)', short: 'DWD ICON 13 km', native: { nx: 2949120, geometry: `${NATIVE}/icon-grid-0026.bin`, res: 0.125 } },
   { id: 'ukmo_global_deterministic_10km', name: 'UKMO 10 كم (البريطاني)', short: 'UKMO Global 10 km', grid: { nx: 2560, ny: 1920, latMin: -90, lonMin: -180, dx: 0.140625, dy: 0.09375 } },
   { id: 'meteofrance_arpege_world025', name: 'ARPEGE 0.25° (الفرنسي)', short: 'Météo-France ARPEGE 0.25°', grid: G025 },
+  { id: 'cmc_gem_gdps_15km', name: 'GEM 15 كم (الكندي)', short: 'CMC GEM Global 15 km', grid: { nx: 2400, ny: 1201, latMin: -90, lonMin: -180, dx: 0.15, dy: 0.15 } },
+  { id: 'jma_gsm', name: 'GSM 0.5° (الياباني)', short: 'JMA GSM 0.5°', grid: { nx: 720, ny: 361, latMin: -90, lonMin: -180, dx: 0.5, dy: 0.5 } },
+  { id: 'cma_grapes_global', name: 'GRAPES 0.125° (الصيني)', short: 'CMA GRAPES 0.125°', grid: { nx: 2880, ny: 1440, latMin: -89.9375, lonMin: -180, dx: 0.125, dy: 0.125 } },
 ];
 
 // Map view (degrees) and the data box read around it
@@ -60,10 +66,69 @@ function fileUrl(ref, t) {
 }
 
 function setupGrid() {
+  if (model.native) {
+    const r = model.native.res, nx = Math.round((READ.e - READ.w) / r) + 1, ny = Math.round((READ.n - READ.s) / r) + 1;
+    grid = { nx, ny, lon0: READ.w, lat0: READ.s, dx: r, dy: r, native: true };
+    return;
+  }
   const g = model.grid;
   const x0 = Math.max(0, Math.floor((READ.w - g.lonMin) / g.dx)), x1 = Math.min(g.nx, Math.ceil((READ.e - g.lonMin) / g.dx) + 1);
   const y0 = Math.max(0, Math.floor((READ.s - g.latMin) / g.dy)), y1 = Math.min(g.ny, Math.ceil((READ.n - g.latMin) / g.dy) + 1);
   grid = { x0, x1, y0, y1, nx: x1 - x0, ny: y1 - y0, lon0: g.lonMin + x0 * g.dx, lat0: g.latMin + y0 * g.dy, dx: g.dx, dy: g.dy };
+}
+
+// ---- native (icosahedral) grids: cell centres file, decoded as in @openmeteo/weather-map-layer ----
+const nativeMaps = new Map();
+async function decodeCentres(buf) {
+  if (buf.byteLength < 28 || String.fromCharCode(...new Uint8Array(buf, 0, 8)) !== 'CELLCTR2') throw new Error('ملف شبكة النموذج غير صالح');
+  const dv = new DataView(buf), [n, scale, , , period] = [0, 1, 2, 3, 4].map(i => dv.getUint32(8 + i * 4, true));
+  const chunks = period > 0 ? Math.ceil(n / period) : 0, flags = new Uint8Array(buf, 28, chunks);
+  const stream = new Blob([new Uint8Array(buf, 28 + chunks)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const u = new Uint8Array(await new Response(stream).arrayBuffer());
+  if (u.length !== n * 8) throw new Error('ملف شبكة النموذج غير مكتمل');
+  const d = new Int32Array(n * 2), f = new Uint8Array(d.buffer);
+  for (let b = 0; b < 4; b++) for (let t = 0; t < d.length; t++) f[t * 4 + b] = u[b * d.length + t];
+  const lat = d.subarray(0, n), lon = d.subarray(n), full = 360 * scale;
+  const wrap = v => { const r = (v % full + full) % full; return r > full / 2 ? r - full : r; };
+  for (let c = 0; c < Math.max(chunks, 1); c++) {
+    const t0 = c * period, t1 = period > 0 ? Math.min(n, t0 + period) : n;
+    if (flags[c]) for (let i = t0; i < t1; i++) { lat[i] += lat[i - period]; lon[i] = wrap(lon[i] + lon[i - period]); }
+    else for (let i = Math.max(t0, 1); i < t1; i++) { lat[i] += lat[i - 1]; lon[i] += lon[i - 1]; }
+  }
+  return { n, scale, lat, lon };
+}
+async function prepareNative() {
+  const key = model.native.geometry;
+  if (nativeMaps.has(key)) return nativeMaps.get(key);
+  status('جارٍ تحميل شبكة النموذج الألماني (مرة واحدة)…', 0.05);
+  const r = await fetch(key);
+  if (!r.ok) throw new Error(`تعذر تحميل شبكة النموذج (${r.status})`);
+  const c = await decodeCentres(await r.arrayBuffer());
+  const idx = [], tgt = [];
+  for (let i = 0; i < c.n; i++) {
+    const la = c.lat[i] / c.scale, lo = c.lon[i] / c.scale;
+    if (la < READ.s || la > READ.n || lo < READ.w || lo > READ.e) continue;
+    idx.push(i); tgt.push(Math.round((la - grid.lat0) / grid.dy) * grid.nx + Math.round((lo - grid.lon0) / grid.dx));
+  }
+  const runs = []; let s0 = idx[0], prev = idx[0];
+  for (let k = 1; k <= idx.length; k++) { const i = idx[k]; if (k === idx.length || i - prev > 20000) { runs.push([s0, prev + 1]); s0 = i; } prev = i; }
+  const count = new Float32Array(grid.nx * grid.ny); for (const t of tgt) count[t]++;
+  const m = { idx: Int32Array.from(idx), tgt: Int32Array.from(tgt), runs, count };
+  nativeMaps.set(key, m);
+  return m;
+}
+function fillHoles(a, count) {
+  const out = a.slice(), w = grid.nx, h = grid.ny;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = y * w + x; if (count[k]) continue;
+    let s = 0, n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= h || xx >= w) continue;
+      const kk = yy * w + xx; if (count[kk]) { s += a[kk]; n++; }
+    }
+    out[k] = n ? s / n : 0;
+  }
+  return out;
 }
 
 async function readStep(url) {
@@ -74,6 +139,18 @@ async function readStep(url) {
     if (!v) throw new Error('لا يحتوي الملف على متغير الهطول');
     try {
       const d = v.getDimensions();
+      if (model.native) {
+        const m = nativeMaps.get(model.native.geometry), n = d[d.length - 1];
+        if (n !== model.native.nx) throw new Error(`أبعاد غير متوقعة للشبكة: ${d.join('×')}`);
+        const vals = new Float32Array(n);
+        for (const [a, b] of m.runs) {
+          const ranges = d.length === 2 ? [{ start: 0, end: 1 }, { start: a, end: b }] : [{ start: a, end: b }];
+          vals.set(await v.read({ type: OmDataType.FloatArray, ranges }), a);
+        }
+        const out = new Float32Array(grid.nx * grid.ny);
+        for (let k = 0; k < m.idx.length; k++) { const x = vals[m.idx[k]]; if (x > 0) out[m.tgt[k]] += x / m.count[m.tgt[k]]; }
+        return fillHoles(out, m.count);
+      }
       if (d.length !== 2 || d[0] !== model.grid.ny || d[1] !== model.grid.nx) throw new Error(`أبعاد غير متوقعة للشبكة: ${d.join('×')}`);
       return await v.read({ type: OmDataType.FloatArray, ranges: [{ start: grid.y0, end: grid.y1 }, { start: grid.x0, end: grid.x1 }] });
     } finally { v.dispose(); }
@@ -115,7 +192,7 @@ function updateWhen() {
   if (!end) return;
   const startH = sel.hours ? Math.max(0, end.h - sel.hours) : 0;
   const startT = new Date(meta.ref.getTime() + startH * 3.6e6);
-  $('when').textContent = `+${end.h} ساعة · من ${fmtShort.format(startT)} إلى ${fmtShort.format(end.t)} بتوقيت مكة`;
+  $('when').textContent = `بعد ${end.h} ساعة من بداية التوقع · المطر من ${fmtShort.format(startT)} إلى ${fmtShort.format(end.t)} بتوقيت مكة`;
 }
 
 async function compute() {
@@ -312,11 +389,11 @@ function draw() {
   ctx.fillText(title, cssW - pad, fs * 1.35);
   ctx.fillStyle = '#2f3e4a';
   if (meta) {
-    const l2 = `التشغيل: ${mecca(meta.ref)} بتوقيت مكة (${zLabel(meta.ref)})`;
+    const l2 = `بداية التوقع (تشغيل النموذج): ${mecca(meta.ref)} بتوقيت مكة (${zLabel(meta.ref)})`;
     fit(l2, 400, fs * 0.82, room); ctx.fillText(l2, cssW - pad, fs * 2.45);
     if (accum) {
       const st = new Date(meta.ref.getTime() + accum.startH * 3.6e6);
-      const l3 = `الفترة: من ${fmtShort.format(st)} إلى ${fmtShort.format(accum.end.t)} بتوقيت مكة (+${accum.startH} إلى +${accum.end.h} س)`;
+      const l3 = `مجموع المطر: من ${fmtShort.format(st)} إلى ${fmtShort.format(accum.end.t)} بتوقيت مكة (+${accum.startH} إلى +${accum.end.h} س)`;
       fit(l3, 400, fs * 0.82, room); ctx.fillText(l3, cssW - pad, fs * 3.45);
     }
   }
@@ -354,7 +431,7 @@ function fillSlider() {
 async function start() {
   status('جارٍ قراءة أحدث تشغيل للنموذج…', 0.02);
   store.clear(); accum = null; meta = null; draw();
-  try { setupGrid(); await loadMeta(); }
+  try { setupGrid(); await loadMeta(); if (model.native) await prepareNative(); }
   catch (e) { status(`تعذر الوصول إلى بيانات ${model.short}: ${e.message}`, 0); return; }
   fillSlider(); compute();
 }
