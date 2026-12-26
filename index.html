@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خرائط الهطول التراكمي | المملكة العربية السعودية</title>
+<meta name="description" content="خرائط الهطول التراكمي بالمليمتر فوق المملكة العربية السعودية من مخرجات النماذج العددية ECMWF وGFS وغيرها، بمقياس لوني من 0.1 إلى 500 مم وبتوقيت مكة المكرمة.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الهطول التراكمي">
+<meta name="theme-color" content="#0f2a3d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f7,#0d1a24);--panel:light-dark(#ffffff,#132431);--ink:light-dark(#10202c,#e8eef3);--mute:light-dark(#55697a,#9fb3c2);--line:light-dark(#d5dde4,#24394a);--acc:#0b6fb8;--acc2:light-dark(#e3f0fa,#173349)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+header{background:#0f2a3d;color:#fff;padding:14px 16px 12px}
+header h1{margin:0;font-size:clamp(20px,5vw,30px);line-height:1.15;font-weight:700}
+header p{margin:4px 0 0;color:#b9cfdf;font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:12px 12px 28px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%}
+button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+button.sec{background:var(--acc2);color:var(--ink);border-color:var(--line)}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.slider{grid-column:1/-1}
+.slider .row{display:flex;gap:8px;align-items:center}
+.slider .row button{width:48px;flex:none;padding:0}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+#when{font-weight:600;font-size:15px}
+.mapwrap{position:relative;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+#status{position:absolute;inset-inline:0;top:0;padding:10px 14px;font-size:14px;background:color-mix(in srgb,var(--panel) 88%,transparent);display:none}
+#status.on{display:block}
+#bar{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#probe{margin-top:10px;font-size:15px;min-height:24px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.actions button{width:auto;flex:1 1 160px}
+.notes{margin-top:18px;color:var(--mute);font-size:14px;max-width:70ch}
+.notes h2{color:var(--ink);font-size:17px;margin:0 0 6px}
+.notes a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){#bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>الهطول التراكمي (مم) فوق المملكة</h1>
+<p>مخرجات النماذج العددية بمقياس من 0.1 إلى 500 مم، والأوقات بتوقيت مكة المكرمة</p>
+</header>
+<main>
+<section class="controls" aria-label="خيارات الخريطة">
+<div><label for="model">النموذج العددي</label><select id="model"></select></div>
+<div><label for="mode">فترة التراكم</label>
+<select id="mode">
+<option value="0">من بداية التشغيل</option>
+<option value="24">آخر 24 ساعة</option>
+<option value="12">آخر 12 ساعة</option>
+<option value="6">آخر 6 ساعات</option>
+</select></div>
+<div class="slider"><label for="step">حتى ساعة التوقع</label>
+<div class="row"><button type="button" class="sec" id="prev" aria-label="الخطوة السابقة">›</button><input type="range" id="step" min="0" max="0" value="0"><button type="button" class="sec" id="next" aria-label="الخطوة التالية">‹</button></div>
+<div id="when">جارٍ التحميل…</div></div>
+</section>
+<div class="mapwrap">
+<canvas id="map" aria-label="خريطة الهطول التراكمي"></canvas>
+<div id="status" role="status"><span id="stxt"></span><div id="bar"><i></i></div></div>
+</div>
+<div id="probe">المس أي نقطة على الخريطة لمعرفة كمية الهطول عندها.</div>
+<div class="actions"><button type="button" id="save">حفظ الخريطة كصورة</button><button type="button" class="sec" id="reload">تحديث لأحدث تشغيل</button></div>
+<section class="notes">
+<h2>عن البيانات</h2>
+<p>البيانات من <a href="https://open-meteo.com/">Open-Meteo</a> (بيانات مفتوحة على AWS)، وهي الحقول الشبكية للنماذج نفسها بدقتها الأصلية تقريباً: ECMWF بدقة 0.25° (نحو 25 كم)، وGFS بنحو 13 كم، ونموذج المكتب البريطاني بنحو 10 كم. القيم توقعات وليست أرصاداً، والهطول الصغير جداً (أقل من 0.1 مم) لا يُلوَّن.</p>
+<p>يُحسب التراكم بجمع هطول كل خطوة زمنية من خطوات النموذج داخل الفترة المختارة. تُحمَّل الخطوات مرة واحدة ثم تُحفظ في المتصفح، فيصبح التنقل بين الساعات أسرع.</p>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
